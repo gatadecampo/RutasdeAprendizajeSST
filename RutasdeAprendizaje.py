@@ -976,7 +976,7 @@ def leer_catalogo(archivo):
 # 4. INTERFAZ STREAMLIT (UX/UI OPTIMIZADA + CONECTOR GEMINI)
 # =============================================================================
 st.set_page_config(
-    page_title="Generador de Rutas SST | Bukplay",
+    page_title="Generador de Rutas SST CHILE | Bukplay",
     page_icon="📘",
     layout="wide",
 )
