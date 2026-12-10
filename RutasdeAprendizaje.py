@@ -5,268 +5,299 @@ import re
 import unicodedata
 
 # =============================================================================
-# 0. BRANDING BUK 2026 — MODO OSCURO AZUL (UX/UI)
+# 0. BRANDING BUK 2026 — MODO OSCURO AZUL DE ALTO CONTRASTE (UX/UI)
 # =============================================================================
 def aplicar_branding_buk_dark():
     st.markdown("""
     <style>
     @import url('https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700&display=swap');
 
-    /* Tipografía global Urbanist */
-    html, body, [class*="css"], .stApp {
+    /* Fuente global Urbanist */
+    html, body, .stApp {
         font-family: 'Urbanist', sans-serif !important;
-        color: #FDF2E7 !important;
+        color: #FDF2E7;
     }
 
-    /* Fondo principal: Buk Dark Blue (#04047F) con luz sutil Buk Blue (#0059FF) */
+    /* Fondo principal: Buk Dark Blue (#04047F) con luz radial Buk Blue (#0059FF) */
     .stApp, [data-testid="stAppViewContainer"] {
         background:
-            radial-gradient(circle at 88% 8%, rgba(0, 89, 255, 0.28) 0%, rgba(4, 4, 127, 0) 45%),
-            radial-gradient(circle at 10% 90%, rgba(113, 214, 255, 0.12) 0%, rgba(4, 4, 127, 0) 40%),
+            radial-gradient(circle at 88% 8%, rgba(0, 89, 255, 0.30) 0%, rgba(4, 4, 127, 0) 45%),
+            radial-gradient(circle at 10% 90%, rgba(113, 214, 255, 0.14) 0%, rgba(4, 4, 127, 0) 40%),
             #04047F !important;
     }
 
-    /* Barra superior transparente sin franja blanca */
     [data-testid="stHeader"] {
         background: transparent !important;
     }
 
-    /* Contenedor central con respiro visual óptimo */
     .block-container {
-        padding-top: 2.2rem !important;
+        padding-top: 2rem !important;
         padding-bottom: 4rem !important;
         max-width: 1220px !important;
     }
 
-    /* Jerarquía tipográfica (Off-white #FDF2E7) */
+    /* Títulos y etiquetas sobre el fondo azul oscuro -> Off-white (#FDF2E7) */
     h1, h2, h3, h4, h5, h6 {
         font-family: 'Urbanist', sans-serif !important;
         color: #FDF2E7 !important;
-        font-weight: 600 !important;
+        font-weight: 700 !important;
         letter-spacing: -0.02em !important;
     }
 
-    p, li, label, [data-testid="stWidgetLabel"] p, .stMarkdown {
+    [data-testid="stWidgetLabel"] p,
+    [data-testid="stMarkdownContainer"] > p,
+    [data-testid="stCheckbox"] label span,
+    [data-testid="stCheckbox"] p {
         color: #FDF2E7 !important;
-        line-height: 1.45 !important;
-    }
-
-    [data-testid="stWidgetLabel"] p {
+        font-family: 'Urbanist', sans-serif !important;
         font-weight: 600 !important;
-        font-size: 0.95rem !important;
-        margin-bottom: 0.25rem !important;
+        font-size: 0.98rem !important;
     }
 
-    /* Captions y textos secundarios de alta legibilidad */
-    [data-testid="stCaptionContainer"] p, small {
-        color: rgba(253, 242, 231, 0.80) !important;
-        font-size: 0.9rem !important;
+    [data-testid="stCaptionContainer"] p {
+        color: rgba(253, 242, 231, 0.85) !important;
+        font-size: 0.92rem !important;
     }
 
-    /* Hero Header Buk */
+    /* Encabezado Hero Buk */
     .buk-hero {
-        background: linear-gradient(135deg, rgba(0, 89, 255, 0.28) 0%, rgba(255, 255, 255, 0.05) 100%);
-        border: 1px solid rgba(113, 214, 255, 0.30);
+        background: linear-gradient(135deg, rgba(0, 89, 255, 0.32) 0%, rgba(255, 255, 255, 0.07) 100%);
+        border: 1.5px solid rgba(113, 214, 255, 0.42);
         border-radius: 20px;
         padding: 1.75rem 2rem;
         margin-bottom: 1.5rem;
         backdrop-filter: blur(14px);
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 1.5rem;
-        flex-wrap: wrap;
     }
     .buk-badge {
         display: inline-block;
         background: #0059FF;
         color: #FDF2E7 !important;
         font-weight: 700;
-        font-size: 1.25rem;
+        font-size: 1.3rem;
         letter-spacing: -0.03em;
-        padding: 0.3rem 0.95rem;
+        padding: 0.28rem 0.95rem;
         border-radius: 12px;
         margin-bottom: 0.6rem;
     }
     .buk-step-tag {
         display: inline-block;
         color: #71D6FF !important;
-        font-size: 0.8rem;
+        font-size: 0.82rem;
         font-weight: 700;
         text-transform: uppercase;
         letter-spacing: 0.08em;
-        margin-bottom: 0.25rem;
+        margin-bottom: 0.35rem;
     }
 
-    /* Tarjetas Glass (st.container con border=True) inspiradas en Buk Stacking Layers */
+    /* Tarjetas contenedoras por paso (Stacking Layers) */
     [data-testid="stVerticalBlockBorderWrapper"] {
-        background: rgba(255, 255, 255, 0.055) !important;
-        border: 1px solid rgba(113, 214, 255, 0.24) !important;
+        background: rgba(0, 89, 255, 0.13) !important;
+        border: 1.5px solid rgba(113, 214, 255, 0.40) !important;
         border-radius: 18px !important;
-        padding: 1.35rem 1.5rem !important;
-        backdrop-filter: blur(12px);
-        box-shadow: 0 12px 32px rgba(2, 2, 70, 0.35);
-        margin-bottom: 1.2rem !important;
+        padding: 1.4rem 1.55rem !important;
+        box-shadow: 0 12px 32px rgba(2, 2, 65, 0.40);
+        margin-bottom: 1.25rem !important;
     }
 
-    /* Inputs, TextAreas y Selectboxes: Fondo azul profundo y texto Off-white nítido */
-    div[data-baseweb="input"] > div,
+    /* =========================================================================
+       CONTROLES DE FORMULARIO: Superficie Blanca + Texto Buk Dark Blue (#04047F)
+       Garantiza contraste 15:1 sin importar el tema del navegador
+       ========================================================================= */
+
+    /* 1. Text Inputs y Text Areas */
+    div[data-baseweb="input"],
     div[data-baseweb="base-input"],
-    div[data-baseweb="textarea"] > div,
-    div[data-baseweb="select"] > div {
-        background-color: #070C6B !important;
-        border: 1.5px solid rgba(113, 214, 255, 0.38) !important;
+    div[data-baseweb="textarea"] {
+        background-color: #FFFFFF !important;
         border-radius: 12px !important;
-        color: #FDF2E7 !important;
+    }
+    div[data-baseweb="input"],
+    div[data-baseweb="textarea"] {
+        border: 2px solid #71D6FF !important;
         transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
-
-    div[data-baseweb="input"] > div:focus-within,
-    div[data-baseweb="textarea"] > div:focus-within,
-    div[data-baseweb="select"] > div:focus-within {
-        border-color: #71D6FF !important;
-        box-shadow: 0 0 0 3px rgba(113, 214, 255, 0.22) !important;
-    }
-
-    input, textarea {
-        color: #FDF2E7 !important;
-        -webkit-text-fill-color: #FDF2E7 !important;
-        caret-color: #71D6FF !important;
+    div[data-baseweb="input"] input,
+    div[data-baseweb="textarea"] textarea,
+    input[type="text"],
+    textarea {
+        background-color: #FFFFFF !important;
+        color: #04047F !important;
+        -webkit-text-fill-color: #04047F !important;
+        caret-color: #0059FF !important;
         font-family: 'Urbanist', sans-serif !important;
+        font-weight: 600 !important;
+        font-size: 0.98rem !important;
+    }
+    input::placeholder,
+    textarea::placeholder {
+        color: rgba(4, 4, 127, 0.50) !important;
+        -webkit-text-fill-color: rgba(4, 4, 127, 0.50) !important;
+        opacity: 1 !important;
+        font-weight: 400 !important;
     }
 
-    input::placeholder, textarea::placeholder {
-        color: rgba(253, 242, 231, 0.50) !important;
-        -webkit-text-fill-color: rgba(253, 242, 231, 0.50) !important;
+    /* 2. Selectboxes (Caja cerrada y flecha) */
+    div[data-baseweb="select"] > div {
+        background-color: #FFFFFF !important;
+        border: 2px solid #71D6FF !important;
+        border-radius: 12px !important;
+        color: #04047F !important;
     }
-
-    /* Texto e íconos dentro del Selectbox */
-    div[data-baseweb="select"] span,
-    div[data-baseweb="select"] div {
-        color: #FDF2E7 !important;
+    div[data-baseweb="select"] * {
+        color: #04047F !important;
+        -webkit-text-fill-color: #04047F !important;
+        font-family: 'Urbanist', sans-serif !important;
+        font-weight: 600 !important;
     }
     div[data-baseweb="select"] svg {
-        fill: #71D6FF !important;
+        fill: #04047F !important;
+        color: #04047F !important;
     }
 
-    /* Menús desplegables (Popovers de Selectbox) — evita letra clara sobre fondo blanco */
+    /* Foco activo en Inputs y Selectboxes */
+    div[data-baseweb="input"]:focus-within,
+    div[data-baseweb="textarea"]:focus-within,
+    div[data-baseweb="select"] > div:focus-within {
+        border-color: #0059FF !important;
+        box-shadow: 0 0 0 3px rgba(113, 214, 255, 0.40) !important;
+    }
+
+    /* 3. Lista desplegable al abrir un Selectbox (Popover) */
     div[data-baseweb="popover"],
+    div[data-baseweb="popover"] > div,
     div[data-baseweb="menu"],
     ul[role="listbox"] {
-        background-color: #060B63 !important;
-        border: 1px solid rgba(113, 214, 255, 0.40) !important;
+        background-color: #FFFFFF !important;
+        border: 2px solid #0059FF !important;
         border-radius: 12px !important;
     }
     li[role="option"],
+    li[role="option"] span,
+    li[role="option"] div,
     div[data-baseweb="menu"] li {
-        color: #FDF2E7 !important;
-        background-color: transparent !important;
+        background-color: #FFFFFF !important;
+        color: #04047F !important;
+        -webkit-text-fill-color: #04047F !important;
         font-family: 'Urbanist', sans-serif !important;
+        font-weight: 600 !important;
     }
     li[role="option"]:hover,
-    li[role="option"][aria-selected="true"] {
+    li[role="option"]:hover span,
+    li[role="option"]:hover div,
+    li[role="option"][aria-selected="true"],
+    li[role="option"][aria-selected="true"] span,
+    li[role="option"][aria-selected="true"] div {
         background-color: #0059FF !important;
-        color: #FDF2E7 !important;
+        color: #FFFFFF !important;
+        -webkit-text-fill-color: #FFFFFF !important;
     }
 
-    /* Tooltips de ayuda (?) */
-    div[data-baseweb="tooltip"], [role="tooltip"] {
-        background-color: #060B63 !important;
-        color: #FDF2E7 !important;
-        border: 1px solid #71D6FF !important;
-        border-radius: 10px !important;
-    }
-
-    /* File Uploader (Dropzone y archivo cargado) */
+    /* 4. Zona de Carga de Archivo (Dropzone en Off-white + Texto Dark Blue nítido) */
     [data-testid="stFileUploaderDropzone"] {
-        background-color: rgba(0, 89, 255, 0.14) !important;
-        border: 1.5px dashed rgba(113, 214, 255, 0.60) !important;
+        background-color: #FDF2E7 !important;
+        border: 2px dashed #0059FF !important;
         border-radius: 14px !important;
-        padding: 1.2rem !important;
+        padding: 1.25rem !important;
     }
     [data-testid="stFileUploaderDropzone"] div,
     [data-testid="stFileUploaderDropzone"] span,
-    [data-testid="stFileUploaderDropzone"] small {
-        color: #FDF2E7 !important;
+    [data-testid="stFileUploaderDropzone"] small,
+    [data-testid="stFileUploaderDropzone"] p,
+    [data-testid="stFileUploaderFile"],
+    [data-testid="stFileUploaderFile"] div,
+    [data-testid="stFileUploaderFile"] span,
+    [data-testid="stFileUploaderFile"] small {
+        color: #04047F !important;
+        -webkit-text-fill-color: #04047F !important;
+        font-weight: 600 !important;
     }
-    [data-testid="stFileUploaderDropzone"] svg {
-        fill: #71D6FF !important;
-        color: #71D6FF !important;
+    /* Pastilla del documento cargado */
+    [data-testid="stFileUploaderFile"] {
+        background-color: #FFFFFF !important;
+        border: 1.5px solid #0059FF !important;
+        border-radius: 10px !important;
+        padding: 0.45rem 0.85rem !important;
     }
-    [data-testid="stFileUploaderDropzone"] button {
+    /* Botón "Browse files" dentro del Dropzone */
+    [data-testid="stFileUploaderDropzone"] [data-testid="stBaseButton-secondary"],
+    [data-testid="stFileUploaderDropzone"] button[kind="secondary"] {
         background-color: #0059FF !important;
-        color: #FDF2E7 !important;
+        color: #FFFFFF !important;
         border: none !important;
         border-radius: 10px !important;
-        font-weight: 600 !important;
+        font-weight: 700 !important;
     }
-    [data-testid="stFileUploaderFile"] {
-        background-color: rgba(255, 255, 255, 0.08) !important;
-        border-radius: 10px !important;
-        color: #FDF2E7 !important;
-    }
-    [data-testid="stFileUploaderFile"] span,
-    [data-testid="stFileUploaderFile"] small,
-    [data-testid="stFileUploaderFile"] svg {
-        color: #FDF2E7 !important;
-        fill: #FDF2E7 !important;
+    [data-testid="stFileUploaderDropzone"] [data-testid="stBaseButton-secondary"] *,
+    [data-testid="stFileUploaderDropzone"] button[kind="secondary"] * {
+        color: #FFFFFF !important;
+        -webkit-text-fill-color: #FFFFFF !important;
     }
 
-    /* Botón Principal (CTA: Buk Blue #0059FF) */
+    /* Botón Principal (Generar Ruta): Buk Blue (#0059FF) */
     div.stButton > button {
         background-color: #0059FF !important;
-        color: #FDF2E7 !important;
-        border: 1px solid rgba(113, 214, 255, 0.35) !important;
+        color: #FFFFFF !important;
+        border: 1.5px solid #71D6FF !important;
         border-radius: 12px !important;
-        padding: 0.65rem 1.4rem !important;
-        font-weight: 600 !important;
-        font-size: 1rem !important;
-        letter-spacing: 0.01em !important;
-        box-shadow: 0 6px 20px rgba(0, 89, 255, 0.40) !important;
+        padding: 0.7rem 1.4rem !important;
+        font-weight: 700 !important;
+        font-size: 1.02rem !important;
+        box-shadow: 0 6px 20px rgba(0, 89, 255, 0.45) !important;
         transition: all 0.2s ease !important;
+    }
+    div.stButton > button p,
+    div.stButton > button span {
+        color: #FFFFFF !important;
+        -webkit-text-fill-color: #FFFFFF !important;
+        font-weight: 700 !important;
     }
     div.stButton > button:hover {
         background-color: #71D6FF !important;
-        color: #04047F !important;
-        border-color: #71D6FF !important;
+        border-color: #FDF2E7 !important;
         transform: translateY(-1px);
     }
     div.stButton > button:hover p,
     div.stButton > button:hover span {
         color: #04047F !important;
+        -webkit-text-fill-color: #04047F !important;
     }
 
-    /* Botón de Descarga CSV: Alto contraste en Off-white (#FDF2E7) con texto Dark Blue */
+    /* Botón de Descarga CSV: Buk Off-white (#FDF2E7) con texto Dark Blue */
     div.stDownloadButton > button {
         background-color: #FDF2E7 !important;
         color: #04047F !important;
-        border: none !important;
+        border: 2px solid #71D6FF !important;
         border-radius: 12px !important;
-        padding: 0.7rem 1.5rem !important;
+        padding: 0.75rem 1.5rem !important;
         font-weight: 700 !important;
-        font-size: 1rem !important;
-        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28) !important;
+        font-size: 1.02rem !important;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.30) !important;
         transition: all 0.2s ease !important;
     }
     div.stDownloadButton > button p,
     div.stDownloadButton > button span {
         color: #04047F !important;
+        -webkit-text-fill-color: #04047F !important;
         font-weight: 700 !important;
     }
     div.stDownloadButton > button:hover {
         background-color: #71D6FF !important;
-        color: #04047F !important;
         transform: translateY(-1px);
     }
 
-    /* Expander (Ajustes avanzados) */
+    /* Expander (Ajustes avanzados) y Sliders */
+    [data-testid="stExpander"],
+    [data-testid="stExpander"] details,
+    [data-testid="stExpander"] summary,
+    [data-testid="stExpanderDetails"] {
+        background-color: #060D6E !important;
+        color: #FDF2E7 !important;
+    }
     [data-testid="stExpander"] {
-        background-color: rgba(7, 12, 107, 0.65) !important;
-        border: 1px solid rgba(113, 214, 255, 0.28) !important;
+        border: 1.5px solid rgba(113, 214, 255, 0.38) !important;
         border-radius: 14px !important;
         overflow: hidden !important;
     }
-    [data-testid="stExpander"] summary,
     [data-testid="stExpander"] summary p,
     [data-testid="stExpander"] summary span,
     [data-testid="stExpander"] summary svg {
@@ -274,29 +305,36 @@ def aplicar_branding_buk_dark():
         fill: #71D6FF !important;
         font-weight: 600 !important;
     }
+    [data-testid="stSlider"] p,
+    [data-testid="stSlider"] span,
+    [data-testid="stTickBarMin"],
+    [data-testid="stTickBarMax"],
+    [data-testid="stThumbValue"] {
+        color: #FDF2E7 !important;
+    }
 
     /* Tarjetas de Métricas (KPIs) */
     [data-testid="stMetric"] {
-        background: rgba(7, 12, 107, 0.75) !important;
-        border: 1px solid rgba(113, 214, 255, 0.30) !important;
+        background: #071070 !important;
+        border: 1.5px solid rgba(113, 214, 255, 0.42) !important;
         border-radius: 14px !important;
         padding: 1rem 1.25rem !important;
     }
     [data-testid="stMetricLabel"] p {
         color: #71D6FF !important;
-        font-weight: 600 !important;
-        font-size: 0.9rem !important;
+        font-weight: 700 !important;
+        font-size: 0.92rem !important;
     }
     [data-testid="stMetricValue"] div {
         color: #FDF2E7 !important;
         font-weight: 700 !important;
     }
 
-    /* Alertas (info, success, warning, error) con contraste perfecto en modo oscuro */
+    /* Alertas (info, success, warning, error) */
     [data-testid="stAlert"] {
-        background-color: rgba(7, 12, 107, 0.88) !important;
-        border: 1px solid rgba(113, 214, 255, 0.40) !important;
-        border-left: 5px solid #71D6FF !important;
+        background-color: #08127A !important;
+        border: 1.5px solid rgba(113, 214, 255, 0.48) !important;
+        border-left: 6px solid #71D6FF !important;
         border-radius: 12px !important;
         color: #FDF2E7 !important;
     }
@@ -305,16 +343,15 @@ def aplicar_branding_buk_dark():
         color: #FDF2E7 !important;
     }
 
-    /* Tablas interactivas (Data Editor y DataFrame) */
+    /* Tablas interactivas */
     [data-testid="stDataFrame"] {
-        border: 1px solid rgba(113, 214, 255, 0.32) !important;
+        border: 2px solid rgba(113, 214, 255, 0.45) !important;
         border-radius: 14px !important;
         overflow: hidden !important;
     }
 
-    /* Separadores sutiles */
     hr {
-        border-color: rgba(113, 214, 255, 0.22) !important;
+        border-color: rgba(113, 214, 255, 0.25) !important;
     }
     </style>
     """, unsafe_allow_html=True)
@@ -730,7 +767,7 @@ st.markdown("""
     <div>
         <div class="buk-badge">buk</div>
         <h1 style="margin: 0; font-size: 2.1rem; line-height: 1.05;">Generador de Rutas de Aprendizaje SST</h1>
-        <p style="margin: 0.45rem 0 0 0; opacity: 0.88; font-size: 1.02rem;">
+        <p style="margin: 0.45rem 0 0 0; color: #FDF2E7; opacity: 0.90; font-size: 1.02rem;">
             Motor de scoring semántico con sinónimos SST · Chile
         </p>
     </div>
@@ -748,7 +785,7 @@ with st.container(border=True):
 if archivo_subido is not None:
     try:
         df_catalogo = limpiar_columnas(leer_catalogo(archivo_subido))
-        st.success(f"✅ Catálogo activo: **{len(df_catalogo)} cursos** listos para cruzar.")
+        st.success(f"📄 Documento activo: **{archivo_subido.name}** — **{len(df_catalogo)} cursos** listos para cruzar.")
 
         faltantes = [c for c in ("Nombre", "Descripción") if c not in df_catalogo.columns]
         if faltantes:
