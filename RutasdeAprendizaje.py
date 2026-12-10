@@ -94,7 +94,7 @@ def aplicar_branding_buk_dark():
         margin-bottom: 1.25rem !important;
     }
 
-    /* Inputs, TextAreas, Selectboxes y Multiselect en Blanco + Texto Dark Blue (#04047F) */
+    /* Inputs, TextAreas y Selectboxes en Blanco + Texto Dark Blue (#04047F) */
     div[data-baseweb="input"],
     div[data-baseweb="base-input"],
     div[data-baseweb="textarea"] {
@@ -423,7 +423,9 @@ COBERTURA_MIN_PARCIAL = 0.60
 UMBRAL_DEFECTO = 2.5
 PUNTAJE_MIN_UNA_FRASE = 1.7
 
-PAISES_SOPORTADOS = ["Chile", "México", "Colombia", "Perú"]
+# Chile fijo como primera opción predeterminada
+OPCIONES_PAIS_SELECTOR = ["Chile"]
+PAISES_DISPONIBLES = ["Chile"]
 
 OPCIONES_ESTATUS_IA = [
     "Proponer con IA",
@@ -509,7 +511,7 @@ BONUS_NORMA = 0.75
 PUNTAJE_PERFIL = 3.0
 
 # =============================================================================
-# 1. LIMPIEZA, TRANSFORMACIÓN Y DETECCIÓN DE PAÍS DESDE DATOS
+# 1. LIMPIEZA Y TRANSFORMACIÓN
 # =============================================================================
 def normalizar_texto(texto):
     if texto is None or (not isinstance(texto, str) and pd.isna(texto)):
@@ -579,66 +581,6 @@ def limpiar_columnas(df):
         if df[col].dtype == "object":
             df[col] = df[col].apply(aplanar)
     return df
-
-
-def detectar_paises_datos(df_seleccion, df_catalogo, nombre_archivo=""):
-    """
-    Infiere el país o países directamente de los datos proporcionados (sin país fijo por defecto).
-    Orden de prioridad:
-      1. Columna 'País'/'Pais' en los cursos seleccionados (y luego en el catálogo).
-      2. Patrones legales en la columna 'Normativa' de los cursos seleccionados (y luego catálogo).
-      3. Nombre del archivo cargado.
-    """
-    patrones_columna_pais = {
-        "Chile": r"\b(chile|chl|cl)\b",
-        "México": r"\b(mexico|mex|mx)\b",
-        "Colombia": r"\b(colombia|col|co)\b",
-        "Perú": r"\b(peru|per|pe)\b",
-    }
-    patrones_normativa = {
-        "Chile": r"\b(16\s?744|minsal|suseso|21\s?643|karin|prexor|planesi|tmert)\b|\bd\s?s\s*(n\s*)?(44|594|40|54)\b",
-        "México": r"\b(nom\s+\d+|stps|imss|ley federal del trabajo)\b",
-        "Colombia": r"\b(1072|0?312|copasst|arl|1562|2404|2764)\b",
-        "Perú": r"\b(29783|sunafil|essalud|005\s+2012\s+tr)\b",
-    }
-
-    # 1. Buscar en columna País
-    col_pais = next(
-        (c for c in df_catalogo.columns if normalizar_texto(c) in ("pais", "paises", "country")),
-        None,
-    )
-    if col_pais:
-        for etiqueta_origen, df_fuente in (
-            (f"columna «{col_pais}» de los cursos seleccionados", df_seleccion),
-            (f"columna «{col_pais}» del catálogo", df_catalogo),
-        ):
-            if df_fuente is not None and not df_fuente.empty and col_pais in df_fuente.columns:
-                texto_paises = " ".join(normalizar_texto(v) for v in df_fuente[col_pais].dropna().unique())
-                encontrados = [p for p, pat in patrones_columna_pais.items() if re.search(pat, texto_paises)]
-                if encontrados:
-                    return encontrados, etiqueta_origen
-
-    # 2. Buscar en columna Normativa
-    if "Normativa" in df_catalogo.columns:
-        for etiqueta_origen, df_fuente in (
-            ("columna «Normativa» de los cursos seleccionados", df_seleccion),
-            ("columna «Normativa» del catálogo", df_catalogo),
-        ):
-            if df_fuente is not None and not df_fuente.empty and "Normativa" in df_fuente.columns:
-                texto_norm = " ".join(normalizar_texto(v) for v in df_fuente["Normativa"].dropna().unique())
-                encontrados = [p for p, pat in patrones_normativa.items() if re.search(pat, texto_norm)]
-                if encontrados:
-                    return encontrados, etiqueta_origen
-
-    # 3. Buscar en el nombre del archivo subido
-    if nombre_archivo:
-        base_archivo = re.sub(r"\.(csv|xlsx|xls)$", "", str(nombre_archivo), flags=re.IGNORECASE)
-        norm_archivo = normalizar_texto(base_archivo)
-        encontrados = [p for p, pat in patrones_columna_pais.items() if re.search(pat, norm_archivo)]
-        if encontrados:
-            return encontrados, f"nombre del archivo («{nombre_archivo}»)"
-
-    return [], ""
 
 
 # =============================================================================
@@ -858,7 +800,7 @@ def sugerir_publico_por_defecto(norma_str, df_sel):
     perfiles_sugeridos = {
         "Perfil: supervisores": "Supervisores, jefaturas, capataces y línea de mando",
         "Perfil: prevencionistas": "Prevencionistas de riesgos y encargados de SST",
-        "Perfil: Comités Paritarios de Higiene y Seguridad o CPHS": "Integrantes titulares y suplentes del Comité o instancia paritaria de SST",
+        "Perfil: Comités Paritarios de Higiene y Seguridad o CPHS": "Integrantes titulares y suplentes del Comité Paritario de Higiene y Seguridad (CPHS)",
         "Perfil: empleadores": "Empleadores, alta dirección, gerencias y directivos",
     }
     if norma_str in perfiles_sugeridos:
@@ -882,7 +824,7 @@ def construir_payload_asesor_gemini(
     estatus_map,
 ):
     """Empaqueta los 5 insumos requeridos por el asesor de fichas SST en Gemini."""
-    paises_str = ", ".join(paises)
+    paises_str = ", ".join(paises) if paises else "Chile"
     todos_definidos = all(e != "Proponer con IA" for e in estatus_map.values()) and len(estatus_map) > 0
 
     lineas = [
@@ -897,8 +839,8 @@ def construir_payload_asesor_gemini(
         lineas.append(f"   - Exigencia de duración referencial: {exigencia_duracion}")
     if solo_oal:
         lineas.append(
-            "   - Matiz legal importante: esta formación exige ser impartida por un organismo administrador/aseguradora "
-            "autorizada; los cursos de Bukplay operan como refuerzo o complemento preventivo."
+            "   - Matiz legal importante: esta formación exige ser impartida por un Organismo Administrador (OAL) "
+            "o entidad autorizada; los cursos de Bukplay operan como refuerzo o complemento preventivo."
         )
 
     lineas.append("")
@@ -914,10 +856,6 @@ def construir_payload_asesor_gemini(
         (c for c in df_cursos.columns if normalizar_texto(c).startswith("cuando")),
         None,
     )
-    col_pais = next(
-        (c for c in df_cursos.columns if normalizar_texto(c) in ("pais", "paises", "country")),
-        None,
-    )
 
     for idx, (_, row) in enumerate(df_cursos.iterrows(), start=1):
         nombre_c = str(row.get("Nombre", "")).strip()
@@ -928,16 +866,11 @@ def construir_payload_asesor_gemini(
         norm_c = str(row.get("Normativa", "")).strip()
         comp_c = str(row.get("Competencias", "")).strip()
         pub_c = str(row.get("Público objetivo", "")).strip()
-        pais_c = str(row.get(col_pais, "")).strip() if col_pais else ""
         cuando_c = str(row.get(col_cuando, "")).strip() if col_cuando else ""
-
-        etiqueta_pais_curso = pais_c if (pais_c and normalizar_texto(pais_c) != "todos") else paises_str
 
         lineas.append(f"\n   Curso {idx}: «{nombre_c}»")
         lineas.append(f"   - Estatus: {est_txt}")
         lineas.append(f"   - Duración: {dur_c}")
-        if pais_c:
-            lineas.append(f"   - País en catálogo: {pais_c}")
         if desc_c:
             lineas.append(f"   - Descripción: {desc_c}")
         if comp_c:
@@ -945,10 +878,10 @@ def construir_payload_asesor_gemini(
         if pub_c:
             lineas.append(f"   - Público sugerido en catálogo: {pub_c}")
         if norm_c:
-            lineas.append(f"   - Normativa aplicable ({etiqueta_pais_curso}): {norm_c}")
+            lineas.append(f"   - Normativa aplicable ({paises_str}): {norm_c}")
         else:
             lineas.append(
-                f"   - Normativa aplicable ({etiqueta_pais_curso}): sin norma específica en los datos "
+                f"   - Normativa aplicable ({paises_str}): sin norma específica en los datos "
                 "(verificar con el área legal o de SST local)"
             )
         if cuando_c:
@@ -956,7 +889,7 @@ def construir_payload_asesor_gemini(
 
     lineas.append(
         f"\n5. Nota sobre normativa: utiliza exclusivamente la normativa aplicable a {paises_str} proporcionada "
-        "en los cursos anteriores (no asumas ni traslades normativa de otro país sin fuente)."
+        "en los cursos anteriores (no traslades normativa de otro país sin fuente)."
     )
     return "\n".join(lineas)
 
@@ -973,7 +906,7 @@ def leer_catalogo(archivo):
 
 
 # =============================================================================
-# 4. INTERFAZ STREAMLIT (UX/UI OPTIMIZADA + CONECTOR GEMINI)
+# 4. INTERFAZ STREAMLIT (UX/UI OPTIMIZADA + CHILE PREDETERMINADO)
 # =============================================================================
 st.set_page_config(
     page_title="Generador de Rutas SST CHILE | Bukplay",
@@ -989,7 +922,7 @@ st.markdown("""
         <div class="buk-badge">buk</div>
         <h1 style="margin: 0; font-size: 2.1rem; line-height: 1.05;">Generador de Rutas de Aprendizaje SST</h1>
         <p style="margin: 0.45rem 0 0 0; color: #FDF2E7; opacity: 0.90; font-size: 1.02rem;">
-            Motor de scoring semántico con sinónimos SST · Bukplay
+            Motor de scoring semántico con sinónimos SST · Chile
         </p>
     </div>
 </div>
@@ -1006,10 +939,8 @@ with st.container(border=True):
 if archivo_subido is not None:
     try:
         df_catalogo = limpiar_columnas(leer_catalogo(archivo_subido))
-        paises_cat, fuente_cat = detectar_paises_datos(None, df_catalogo, archivo_subido.name)
-        info_pais_txt = f" · País detectado: **{', '.join(paises_cat)}** ({fuente_cat})" if paises_cat else ""
         st.success(
-            f"📄 Documento activo: **{archivo_subido.name}** — **{len(df_catalogo)} cursos** listos para cruzar{info_pais_txt}."
+            f"📄 Documento activo: **{archivo_subido.name}** — **{len(df_catalogo)} cursos** listos para cruzar."
         )
 
         faltantes = [c for c in ("Nombre", "Descripción") if c not in df_catalogo.columns]
@@ -1039,7 +970,7 @@ if archivo_subido is not None:
                 )
                 exclusividad = st.selectbox(
                     "Quién puede impartirlo:",
-                    ["Interno / terceros", "Exclusivo OAL / Entidad autorizada"],
+                    ["Interno / terceros", "Exclusivo OAL (ACHS, Mutual, IST, ISL)"],
                 )
 
             if perfil_ind:
@@ -1104,14 +1035,12 @@ if archivo_subido is not None:
                 })
 
                 df_preseleccion = ranking[ranking["_entra"]]
-                paises_det, fuente_det = detectar_paises_datos(df_preseleccion, df_catalogo, archivo_subido.name)
-
                 norma_clean = nombre_norma or "Norma General"
                 tema_clean = nombre_tema or ""
                 titulo_sugerido = f"{norma_clean} - {tema_clean}".strip(" -") if tema_clean else norma_clean
 
                 st.session_state["df_editor_input"] = df_editor_input
-                st.session_state["paises_ficha_multiselect"] = paises_det
+                st.session_state["pais_ficha_select"] = "Chile"
                 st.session_state["nombre_ficha_input"] = titulo_sugerido
                 st.session_state["publico_ficha_input"] = sugerir_publico_por_defecto(norma_clean, df_preseleccion)
                 st.session_state["resultado"] = {
@@ -1120,7 +1049,6 @@ if archivo_subido is not None:
                     "tema": tema_clean or "Tema General",
                     "exigida": duracion_exigida or "No especificada",
                     "oal": exclusividad.startswith("Exclusivo"),
-                    "fuente_pais": fuente_det,
                 }
 
         # --- PASOS 3, 4 y 5: Curaduría, CSV y Conector Asesor Gemini ---
@@ -1218,26 +1146,18 @@ if archivo_subido is not None:
                         use_container_width=True,
                     )
 
-                # PASO 5: CONECTOR PARA ASESOR FICHAS SST GEMINI
+                # PASO 5: CONECTOR PARA ASESOR FICHAS SST GEMINI (CHILE PREDETERMINADO)
                 with st.container(border=True):
                     st.markdown('<div class="buk-step-tag">Paso 05 · Documento Final Instruccional</div>', unsafe_allow_html=True)
                     st.subheader("✨ Preparar insumos para Asesor Fichas SST Gemini")
 
-                    paises_actuales, fuente_actual = detectar_paises_datos(
-                        df_filtrado, df_catalogo, archivo_subido.name
-                    )
-                    if fuente_actual:
-                        st.caption(f"🌎 País detectado automáticamente desde **{fuente_actual}**. Puedes ajustarlo o sumar países:")
-                    else:
-                        st.caption("🌎 No se detectó un país explícito en el archivo cargado. Selecciónalo manualmente:")
-
                     col_p, col_n = st.columns([1, 1.4])
                     with col_p:
-                        paises_ficha = st.multiselect(
-                            "País o países de la ruta:",
-                            options=PAISES_SOPORTADOS,
-                            key="paises_ficha_multiselect",
-                            placeholder="Selecciona país(es)...",
+                        pais_seleccionado = st.selectbox(
+                            "País de la ruta:",
+                            options=OPCIONES_PAIS_SELECTOR,
+                            index=0,
+                            key="pais_ficha_select",
                         )
                     with col_n:
                         nombre_ruta_ficha = st.text_input(
@@ -1245,33 +1165,36 @@ if archivo_subido is not None:
                             key="nombre_ficha_input",
                         )
 
+                    if pais_seleccionado == "Varios países":
+                        paises_efectivos = st.multiselect(
+                            "Selecciona los países que abarca la ruta:",
+                            options=PAISES_DISPONIBLES,
+                            default=["Chile"],
+                        ) or ["Chile"]
+                    else:
+                        paises_efectivos = [pais_seleccionado]
+
                     publico_ficha = st.text_input(
                         "Público de la ruta (roles):",
                         key="publico_ficha_input",
                     )
 
-                    if not paises_ficha:
-                        st.warning(
-                            "⚠️ Selecciona al menos un **País** arriba para habilitar el copiado "
-                            "(el asesor de fichas SST exige no asumir el país si no viene en los datos)."
-                        )
-                    else:
-                        payload_gemini = construir_payload_asesor_gemini(
-                            paises=paises_ficha,
-                            nombre_ruta=nombre_ruta_ficha.strip() or f"{res['norma']} - {res['tema']}",
-                            publico_ruta=publico_ficha.strip() or "Colaboradores según funciones y exposición al riesgo",
-                            norma_base=res["norma"],
-                            exigencia_duracion=res["exigida"],
-                            solo_oal=res["oal"],
-                            df_cursos=df_filtrado,
-                            duraciones_fmt=dur_fmt_series,
-                            estatus_map=estatus_por_curso,
-                        )
+                    payload_gemini = construir_payload_asesor_gemini(
+                        paises=paises_efectivos,
+                        nombre_ruta=nombre_ruta_ficha.strip() or f"{res['norma']} - {res['tema']}",
+                        publico_ruta=publico_ficha.strip() or "Colaboradores según funciones y exposición al riesgo",
+                        norma_base=res["norma"],
+                        exigencia_duracion=res["exigida"],
+                        solo_oal=res["oal"],
+                        df_cursos=df_filtrado,
+                        duraciones_fmt=dur_fmt_series,
+                        estatus_map=estatus_por_curso,
+                    )
 
-                        render_boton_copiar_gemini(payload_gemini)
+                    render_boton_copiar_gemini(payload_gemini)
 
-                        with st.expander("👁️ Ver vista previa de los datos que se copiarán"):
-                            st.code(payload_gemini, language="markdown")
+                    with st.expander("👁️ Ver vista previa de los datos que se copiarán"):
+                        st.code(payload_gemini, language="markdown")
 
     except Exception as e:
         st.error(f"Error interno del sistema: {e}")
