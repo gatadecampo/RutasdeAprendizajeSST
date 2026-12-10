@@ -5,6 +5,322 @@ import re
 import unicodedata
 
 # =============================================================================
+# 0. BRANDING BUK 2026 — MODO OSCURO AZUL (UX/UI)
+# =============================================================================
+def aplicar_branding_buk_dark():
+    st.markdown("""
+    <style>
+    @import url('https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700&display=swap');
+
+    /* Tipografía global Urbanist */
+    html, body, [class*="css"], .stApp {
+        font-family: 'Urbanist', sans-serif !important;
+        color: #FDF2E7 !important;
+    }
+
+    /* Fondo principal: Buk Dark Blue (#04047F) con luz sutil Buk Blue (#0059FF) */
+    .stApp, [data-testid="stAppViewContainer"] {
+        background:
+            radial-gradient(circle at 88% 8%, rgba(0, 89, 255, 0.28) 0%, rgba(4, 4, 127, 0) 45%),
+            radial-gradient(circle at 10% 90%, rgba(113, 214, 255, 0.12) 0%, rgba(4, 4, 127, 0) 40%),
+            #04047F !important;
+    }
+
+    /* Barra superior transparente sin franja blanca */
+    [data-testid="stHeader"] {
+        background: transparent !important;
+    }
+
+    /* Contenedor central con respiro visual óptimo */
+    .block-container {
+        padding-top: 2.2rem !important;
+        padding-bottom: 4rem !important;
+        max-width: 1220px !important;
+    }
+
+    /* Jerarquía tipográfica (Off-white #FDF2E7) */
+    h1, h2, h3, h4, h5, h6 {
+        font-family: 'Urbanist', sans-serif !important;
+        color: #FDF2E7 !important;
+        font-weight: 600 !important;
+        letter-spacing: -0.02em !important;
+    }
+
+    p, li, label, [data-testid="stWidgetLabel"] p, .stMarkdown {
+        color: #FDF2E7 !important;
+        line-height: 1.45 !important;
+    }
+
+    [data-testid="stWidgetLabel"] p {
+        font-weight: 600 !important;
+        font-size: 0.95rem !important;
+        margin-bottom: 0.25rem !important;
+    }
+
+    /* Captions y textos secundarios de alta legibilidad */
+    [data-testid="stCaptionContainer"] p, small {
+        color: rgba(253, 242, 231, 0.80) !important;
+        font-size: 0.9rem !important;
+    }
+
+    /* Hero Header Buk */
+    .buk-hero {
+        background: linear-gradient(135deg, rgba(0, 89, 255, 0.28) 0%, rgba(255, 255, 255, 0.05) 100%);
+        border: 1px solid rgba(113, 214, 255, 0.30);
+        border-radius: 20px;
+        padding: 1.75rem 2rem;
+        margin-bottom: 1.5rem;
+        backdrop-filter: blur(14px);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1.5rem;
+        flex-wrap: wrap;
+    }
+    .buk-badge {
+        display: inline-block;
+        background: #0059FF;
+        color: #FDF2E7 !important;
+        font-weight: 700;
+        font-size: 1.25rem;
+        letter-spacing: -0.03em;
+        padding: 0.3rem 0.95rem;
+        border-radius: 12px;
+        margin-bottom: 0.6rem;
+    }
+    .buk-step-tag {
+        display: inline-block;
+        color: #71D6FF !important;
+        font-size: 0.8rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        margin-bottom: 0.25rem;
+    }
+
+    /* Tarjetas Glass (st.container con border=True) inspiradas en Buk Stacking Layers */
+    [data-testid="stVerticalBlockBorderWrapper"] {
+        background: rgba(255, 255, 255, 0.055) !important;
+        border: 1px solid rgba(113, 214, 255, 0.24) !important;
+        border-radius: 18px !important;
+        padding: 1.35rem 1.5rem !important;
+        backdrop-filter: blur(12px);
+        box-shadow: 0 12px 32px rgba(2, 2, 70, 0.35);
+        margin-bottom: 1.2rem !important;
+    }
+
+    /* Inputs, TextAreas y Selectboxes: Fondo azul profundo y texto Off-white nítido */
+    div[data-baseweb="input"] > div,
+    div[data-baseweb="base-input"],
+    div[data-baseweb="textarea"] > div,
+    div[data-baseweb="select"] > div {
+        background-color: #070C6B !important;
+        border: 1.5px solid rgba(113, 214, 255, 0.38) !important;
+        border-radius: 12px !important;
+        color: #FDF2E7 !important;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    div[data-baseweb="input"] > div:focus-within,
+    div[data-baseweb="textarea"] > div:focus-within,
+    div[data-baseweb="select"] > div:focus-within {
+        border-color: #71D6FF !important;
+        box-shadow: 0 0 0 3px rgba(113, 214, 255, 0.22) !important;
+    }
+
+    input, textarea {
+        color: #FDF2E7 !important;
+        -webkit-text-fill-color: #FDF2E7 !important;
+        caret-color: #71D6FF !important;
+        font-family: 'Urbanist', sans-serif !important;
+    }
+
+    input::placeholder, textarea::placeholder {
+        color: rgba(253, 242, 231, 0.50) !important;
+        -webkit-text-fill-color: rgba(253, 242, 231, 0.50) !important;
+    }
+
+    /* Texto e íconos dentro del Selectbox */
+    div[data-baseweb="select"] span,
+    div[data-baseweb="select"] div {
+        color: #FDF2E7 !important;
+    }
+    div[data-baseweb="select"] svg {
+        fill: #71D6FF !important;
+    }
+
+    /* Menús desplegables (Popovers de Selectbox) — evita letra clara sobre fondo blanco */
+    div[data-baseweb="popover"],
+    div[data-baseweb="menu"],
+    ul[role="listbox"] {
+        background-color: #060B63 !important;
+        border: 1px solid rgba(113, 214, 255, 0.40) !important;
+        border-radius: 12px !important;
+    }
+    li[role="option"],
+    div[data-baseweb="menu"] li {
+        color: #FDF2E7 !important;
+        background-color: transparent !important;
+        font-family: 'Urbanist', sans-serif !important;
+    }
+    li[role="option"]:hover,
+    li[role="option"][aria-selected="true"] {
+        background-color: #0059FF !important;
+        color: #FDF2E7 !important;
+    }
+
+    /* Tooltips de ayuda (?) */
+    div[data-baseweb="tooltip"], [role="tooltip"] {
+        background-color: #060B63 !important;
+        color: #FDF2E7 !important;
+        border: 1px solid #71D6FF !important;
+        border-radius: 10px !important;
+    }
+
+    /* File Uploader (Dropzone y archivo cargado) */
+    [data-testid="stFileUploaderDropzone"] {
+        background-color: rgba(0, 89, 255, 0.14) !important;
+        border: 1.5px dashed rgba(113, 214, 255, 0.60) !important;
+        border-radius: 14px !important;
+        padding: 1.2rem !important;
+    }
+    [data-testid="stFileUploaderDropzone"] div,
+    [data-testid="stFileUploaderDropzone"] span,
+    [data-testid="stFileUploaderDropzone"] small {
+        color: #FDF2E7 !important;
+    }
+    [data-testid="stFileUploaderDropzone"] svg {
+        fill: #71D6FF !important;
+        color: #71D6FF !important;
+    }
+    [data-testid="stFileUploaderDropzone"] button {
+        background-color: #0059FF !important;
+        color: #FDF2E7 !important;
+        border: none !important;
+        border-radius: 10px !important;
+        font-weight: 600 !important;
+    }
+    [data-testid="stFileUploaderFile"] {
+        background-color: rgba(255, 255, 255, 0.08) !important;
+        border-radius: 10px !important;
+        color: #FDF2E7 !important;
+    }
+    [data-testid="stFileUploaderFile"] span,
+    [data-testid="stFileUploaderFile"] small,
+    [data-testid="stFileUploaderFile"] svg {
+        color: #FDF2E7 !important;
+        fill: #FDF2E7 !important;
+    }
+
+    /* Botón Principal (CTA: Buk Blue #0059FF) */
+    div.stButton > button {
+        background-color: #0059FF !important;
+        color: #FDF2E7 !important;
+        border: 1px solid rgba(113, 214, 255, 0.35) !important;
+        border-radius: 12px !important;
+        padding: 0.65rem 1.4rem !important;
+        font-weight: 600 !important;
+        font-size: 1rem !important;
+        letter-spacing: 0.01em !important;
+        box-shadow: 0 6px 20px rgba(0, 89, 255, 0.40) !important;
+        transition: all 0.2s ease !important;
+    }
+    div.stButton > button:hover {
+        background-color: #71D6FF !important;
+        color: #04047F !important;
+        border-color: #71D6FF !important;
+        transform: translateY(-1px);
+    }
+    div.stButton > button:hover p,
+    div.stButton > button:hover span {
+        color: #04047F !important;
+    }
+
+    /* Botón de Descarga CSV: Alto contraste en Off-white (#FDF2E7) con texto Dark Blue */
+    div.stDownloadButton > button {
+        background-color: #FDF2E7 !important;
+        color: #04047F !important;
+        border: none !important;
+        border-radius: 12px !important;
+        padding: 0.7rem 1.5rem !important;
+        font-weight: 700 !important;
+        font-size: 1rem !important;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28) !important;
+        transition: all 0.2s ease !important;
+    }
+    div.stDownloadButton > button p,
+    div.stDownloadButton > button span {
+        color: #04047F !important;
+        font-weight: 700 !important;
+    }
+    div.stDownloadButton > button:hover {
+        background-color: #71D6FF !important;
+        color: #04047F !important;
+        transform: translateY(-1px);
+    }
+
+    /* Expander (Ajustes avanzados) */
+    [data-testid="stExpander"] {
+        background-color: rgba(7, 12, 107, 0.65) !important;
+        border: 1px solid rgba(113, 214, 255, 0.28) !important;
+        border-radius: 14px !important;
+        overflow: hidden !important;
+    }
+    [data-testid="stExpander"] summary,
+    [data-testid="stExpander"] summary p,
+    [data-testid="stExpander"] summary span,
+    [data-testid="stExpander"] summary svg {
+        color: #FDF2E7 !important;
+        fill: #71D6FF !important;
+        font-weight: 600 !important;
+    }
+
+    /* Tarjetas de Métricas (KPIs) */
+    [data-testid="stMetric"] {
+        background: rgba(7, 12, 107, 0.75) !important;
+        border: 1px solid rgba(113, 214, 255, 0.30) !important;
+        border-radius: 14px !important;
+        padding: 1rem 1.25rem !important;
+    }
+    [data-testid="stMetricLabel"] p {
+        color: #71D6FF !important;
+        font-weight: 600 !important;
+        font-size: 0.9rem !important;
+    }
+    [data-testid="stMetricValue"] div {
+        color: #FDF2E7 !important;
+        font-weight: 700 !important;
+    }
+
+    /* Alertas (info, success, warning, error) con contraste perfecto en modo oscuro */
+    [data-testid="stAlert"] {
+        background-color: rgba(7, 12, 107, 0.88) !important;
+        border: 1px solid rgba(113, 214, 255, 0.40) !important;
+        border-left: 5px solid #71D6FF !important;
+        border-radius: 12px !important;
+        color: #FDF2E7 !important;
+    }
+    [data-testid="stAlert"] p,
+    [data-testid="stAlert"] span {
+        color: #FDF2E7 !important;
+    }
+
+    /* Tablas interactivas (Data Editor y DataFrame) */
+    [data-testid="stDataFrame"] {
+        border: 1px solid rgba(113, 214, 255, 0.32) !important;
+        border-radius: 14px !important;
+        overflow: hidden !important;
+    }
+
+    /* Separadores sutiles */
+    hr {
+        border-color: rgba(113, 214, 255, 0.22) !important;
+    }
+    </style>
+    """, unsafe_allow_html=True)
+
+
+# =============================================================================
 # 0. CONFIGURACIÓN DEL MOTOR
 # =============================================================================
 CAMPOS_PESO = {
@@ -25,14 +341,6 @@ PUNTAJE_MIN_UNA_FRASE = 1.7
 
 # -----------------------------------------------------------------------------
 # NORMAS / PERFILES / INDUSTRIAS
-#   tipo "norma"     -> las palabras clave son obligatorias; la norma solo da
-#                       bonus de orden (o filtra si se activa en Ajustes avanzados).
-#   tipo "perfil" /
-#   tipo "industria" -> las palabras clave son OPCIONALES. Un curso entra si el
-#                       texto de las columnas indicadas calza con el patrón.
-# Los patrones se aplican sobre texto NORMALIZADO (minúsculas, sin tildes, sin
-# signos), por eso "N°44" se busca como "n 44" y "Comités" como "comites".
-# Para agregar un perfil/industria nuevo basta con sumar una línea aquí.
 # -----------------------------------------------------------------------------
 NORMAS = {
     "Decreto 44": {
@@ -106,11 +414,9 @@ NORMAS = {
         },
     },
 }
-# "Transversal a todas las industrias" NO cuenta como match de una industria específica:
-# si contara, cada industria devolvería casi todo el catálogo.
 
-BONUS_NORMA = 0.75     # norma: solo ordena, nunca hace entrar un curso
-PUNTAJE_PERFIL = 3.0   # perfil/industria: sube el curso en el orden de la lista
+BONUS_NORMA = 0.75
+PUNTAJE_PERFIL = 3.0
 
 # =============================================================================
 # 1. LIMPIEZA Y TRANSFORMACIÓN
@@ -324,7 +630,6 @@ def separar_palabras_clave(texto):
 
 
 def evaluar_norma(df, cfg):
-    """Para cada curso, lista de columnas donde calzó el patrón de la norma/perfil/industria."""
     resultado = []
     for _, row in df.iterrows():
         aciertos = [
@@ -363,7 +668,7 @@ def calcular_ranking(df, frases, tema, norma, umbral, exigir_norma, modo="union"
     bonus = pd.Series(0.0, index=out.index)
 
     if tipo in ("perfil", "industria"):
-        if not frases_prep:                     # palabras clave opcionales: manda el perfil
+        if not frases_prep:
             entra = cita
         elif modo == "interseccion":
             entra = entra_kw & cita
@@ -397,18 +702,6 @@ def evaluar_cumplimiento(total_min, exigida_txt, solo_oal):
         texto += " | Exige OAL: los cursos Bukplay son complementarios"
     return texto
 
-# =============================================================================
-# 4. INTERFAZ STREAMLIT
-# =============================================================================
-st.set_page_config(page_title="Generador de Rutas SST - Bukplay", layout="wide")
-
-st.title("Generador Rutas de Aprendizaje SST Bukplay CL")
-st.markdown("Motor de **scoring ponderado con sinónimos SST**")
-
-archivo_subido = st.file_uploader(
-    "1. Sube el catálogo consolidado de SST (CSV o Excel)", type=["csv", "xlsx", "xls"]
-)
-
 
 def leer_catalogo(archivo):
     if archivo.name.lower().endswith(".csv"):
@@ -420,78 +713,116 @@ def leer_catalogo(archivo):
                 continue
     return pd.read_excel(archivo)
 
+# =============================================================================
+# 4. INTERFAZ STREAMLIT (UX/UI OPTIMIZADA)
+# =============================================================================
+st.set_page_config(
+    page_title="Generador de Rutas SST | Bukplay",
+    page_icon="📘",
+    layout="wide",
+)
+
+aplicar_branding_buk_dark()
+
+# Encabezado Hero con identidad Buk
+st.markdown("""
+<div class="buk-hero">
+    <div>
+        <div class="buk-badge">buk</div>
+        <h1 style="margin: 0; font-size: 2.1rem; line-height: 1.05;">Generador de Rutas de Aprendizaje SST</h1>
+        <p style="margin: 0.45rem 0 0 0; opacity: 0.88; font-size: 1.02rem;">
+            Motor de scoring semántico con sinónimos SST · Chile
+        </p>
+    </div>
+</div>
+""", unsafe_allow_html=True)
+
+# PASO 1: Carga de Catálogo
+with st.container(border=True):
+    st.markdown('<div class="buk-step-tag">Paso 01 · Base de Datos</div>', unsafe_allow_html=True)
+    archivo_subido = st.file_uploader(
+        "Sube el catálogo consolidado de SST (CSV o Excel)",
+        type=["csv", "xlsx", "xls"],
+    )
 
 if archivo_subido is not None:
     try:
         df_catalogo = limpiar_columnas(leer_catalogo(archivo_subido))
-        st.success(f"✅ Catálogo cargado: {len(df_catalogo)} cursos.")
+        st.success(f"✅ Catálogo activo: **{len(df_catalogo)} cursos** listos para cruzar.")
 
         faltantes = [c for c in ("Nombre", "Descripción") if c not in df_catalogo.columns]
         if faltantes:
             st.error(f"Al catálogo le faltan columnas obligatorias: {', '.join(faltantes)}")
             st.stop()
-        st.markdown("---")
 
-        col_norma, col_tema, col_horas = st.columns([1, 1.5, 1])
-        with col_norma:
-            opciones = list(NORMAS.keys()) + ["Otra (Manual)"]
-            seleccion_norma = st.selectbox("Norma / Perfil / Industria:", opciones)
-            nombre_norma = (
-                st.text_input("Escribe el nombre de la Norma:")
-                if seleccion_norma == "Otra (Manual)" else seleccion_norma
-            )
-        perfil_ind = es_perfil_o_industria(seleccion_norma)
+        # PASO 2: Parámetros de Configuración
+        with st.container(border=True):
+            st.markdown('<div class="buk-step-tag">Paso 02 · Configuración Normativa y Semántica</div>', unsafe_allow_html=True)
 
-        with col_tema:
-            nombre_tema = st.text_input("Tema / Módulo:", placeholder="Ej: Uso y Mantención de EPP")
-        with col_horas:
-            duracion_exigida = st.text_input(
-                "Duración Exigida por Norma:", placeholder="Ej: 1 hora cronológica, 8 horas..."
-            )
-            exclusividad = st.selectbox(
-                "Quién puede impartirlo:",
-                ["Interno / terceros", "Exclusivo OAL (ACHS, Mutual, IST, ISL)"],
-            )
+            col_norma, col_tema, col_horas = st.columns([1.1, 1.4, 1.1])
+            with col_norma:
+                opciones = list(NORMAS.keys()) + ["Otra (Manual)"]
+                seleccion_norma = st.selectbox("Norma / Perfil / Industria:", opciones)
+                nombre_norma = (
+                    st.text_input("Escribe el nombre de la Norma:")
+                    if seleccion_norma == "Otra (Manual)" else seleccion_norma
+                )
+            perfil_ind = es_perfil_o_industria(seleccion_norma)
 
-        if perfil_ind:
-            st.info(
-                "👤 **Perfil / Industria:** el sistema busca en las columnas *Público objetivo* e "
-                "*Industria* del catálogo. Las palabras clave son **opcionales**."
-            )
-        palabras_clave_input = st.text_area(
-            "Palabras clave de NotebookLM (opcional en perfil / industria):" if perfil_ind
-            else "Pega las 'PALABRAS CLAVE PARA PROGRAMA' de NotebookLM:",
-            placeholder="Ej: cascos, calzado de seguridad, protección auditiva, guantes...",
-            height=90,
-        )
+            with col_tema:
+                nombre_tema = st.text_input("Tema / Módulo:", placeholder="Ej: Uso y Mantención de EPP")
+            with col_horas:
+                duracion_exigida = st.text_input(
+                    "Duración Exigida por Norma:", placeholder="Ej: 1 hora cronológica, 8 horas..."
+                )
+                exclusividad = st.selectbox(
+                    "Quién puede impartirlo:",
+                    ["Interno / terceros", "Exclusivo OAL (ACHS, Mutual, IST, ISL)"],
+                )
 
-        exigir_norma = False
-        modo_combinar = "union"
-        with st.expander("⚙️ Ajustes avanzados"):
-            umbral = st.slider(
-                "Puntaje mínimo para entrar a la ruta (palabras clave)", 0.5, 6.0, UMBRAL_DEFECTO, 0.25,
-                help="Más bajo = más cursos (más ruido). Más alto = solo coincidencias fuertes.",
-            )
             if perfil_ind:
-                modo_txt = st.selectbox(
-                    "Si ingresas palabras clave junto con un perfil / industria:",
-                    [
-                        "Perfil/industria O palabras clave (unión)",
-                        "Perfil/industria Y palabras clave (intersección)",
-                    ],
-                )
-                modo_combinar = "interseccion" if "intersección" in modo_txt else "union"
-            else:
-                exigir_norma = st.checkbox(
-                    "Mostrar solo cursos cuya columna 'Normativa' cite la norma seleccionada", value=False
+                st.info(
+                    "👤 **Modo Perfil / Industria activo:** el sistema cruza directamente contra las columnas "
+                    "*Público objetivo* e *Industria*. Las palabras clave son **opcionales**."
                 )
 
-        if st.button("🚀 Generar Ruta de Aprendizaje"):
+            palabras_clave_input = st.text_area(
+                "Palabras clave de NotebookLM (opcional en perfil / industria):" if perfil_ind
+                else "Pega las 'PALABRAS CLAVE PARA PROGRAMA' de NotebookLM:",
+                placeholder="Ej: cascos, calzado de seguridad, protección auditiva, guantes...",
+                height=95,
+            )
+
+            exigir_norma = False
+            modo_combinar = "union"
+            with st.expander("⚙️ Ajustes avanzados de precisión"):
+                umbral = st.slider(
+                    "Puntaje mínimo para entrar a la ruta (palabras clave)", 0.5, 6.0, UMBRAL_DEFECTO, 0.25,
+                    help="Más bajo = más cursos (mayor amplitud). Más alto = solo coincidencias estrictas.",
+                )
+                if perfil_ind:
+                    modo_txt = st.selectbox(
+                        "Si ingresas palabras clave junto con un perfil / industria:",
+                        [
+                            "Perfil/industria O palabras clave (unión)",
+                            "Perfil/industria Y palabras clave (intersección)",
+                        ],
+                    )
+                    modo_combinar = "interseccion" if "intersección" in modo_txt else "union"
+                else:
+                    exigir_norma = st.checkbox(
+                        "Mostrar solo cursos cuya columna 'Normativa' cite la norma seleccionada", value=False
+                    )
+
+            st.markdown("<div style='height: 0.4rem;'></div>", unsafe_allow_html=True)
+            generar_click = st.button("🚀 Generar Ruta de Aprendizaje", use_container_width=True)
+
+        if generar_click:
             frases = separar_palabras_clave(palabras_clave_input)
             if not frases and not perfil_ind:
                 st.session_state.pop("resultado", None)
                 st.session_state.pop("df_editor_input", None)
-                st.warning("⚠️ Debes ingresar palabras clave.")
+                st.warning("⚠️ Debes ingresar al menos una palabra clave para evaluar esta norma.")
             else:
                 ranking = calcular_ranking(
                     df_catalogo, frases, nombre_tema, nombre_norma, umbral, exigir_norma, modo_combinar
@@ -500,7 +831,6 @@ if archivo_subido is not None:
                 col_dur_rank = next((c for c in ranking.columns if c.lower().startswith("duraci")), None)
                 dur_col_val = ranking[col_dur_rank] if col_dur_rank else ""
 
-                # Tabla base para el editor interactivo
                 df_editor_input = pd.DataFrame({
                     "Incluir": ranking["_entra"],
                     "Score": ranking["Score"],
@@ -519,30 +849,31 @@ if archivo_subido is not None:
                     "oal": exclusividad.startswith("Exclusivo"),
                 }
 
-        # --- Renderizado con control manual ---
+        # --- PASO 3 y 4: Curaduría y Entregable ---
         if "resultado" in st.session_state and "df_editor_input" in st.session_state:
             res = st.session_state["resultado"]
             ranking = res["ranking"]
 
-            st.subheader("🛠️ Selección y Ajuste de Cursos")
-            st.caption(
-                "Los cursos con ticket fueron seleccionados automáticamente por el algoritmo. "
-                "Marca o desmarca casillas para agregar o quitar cursos de la ruta final:"
-            )
+            with st.container(border=True):
+                st.markdown('<div class="buk-step-tag">Paso 03 · Curaduría Experta</div>', unsafe_allow_html=True)
+                st.subheader("🛠️ Selección y Ajuste de Cursos")
+                st.caption(
+                    "Los cursos marcados fueron preseleccionados por el motor semántico. "
+                    "Marca o desmarca casillas en la columna 'Incluir' para ajustar la ruta en tiempo real:"
+                )
 
-            edited_df = st.data_editor(
-                st.session_state["df_editor_input"],
-                column_config={
-                    "Incluir": st.column_config.CheckboxColumn("Incluir", help="Marca o desmarca para definir la ruta final"),
-                    "Score": st.column_config.NumberColumn("Score", format="%.2f"),
-                },
-                disabled=["Score", "Nombre", "Duración", "Normativa", "Coincidencias"],
-                use_container_width=True,
-                hide_index=True,
-                key="editor_interactivo_rutas",
-            )
+                edited_df = st.data_editor(
+                    st.session_state["df_editor_input"],
+                    column_config={
+                        "Incluir": st.column_config.CheckboxColumn("✅ Incluir", help="Marca o desmarca para definir la ruta final"),
+                        "Score": st.column_config.NumberColumn("Score", format="%.2f"),
+                    },
+                    disabled=["Score", "Nombre", "Duración", "Normativa", "Coincidencias"],
+                    use_container_width=True,
+                    hide_index=True,
+                    key="editor_interactivo_rutas",
+                )
 
-            # Extraer los cursos marcados actualmente
             indices_seleccionados = edited_df[edited_df["Incluir"]].index
             df_filtrado = ranking.loc[indices_seleccionados].copy()
 
@@ -550,7 +881,7 @@ if archivo_subido is not None:
                 df_filtrado = df_filtrado.drop_duplicates(subset=["Nombre"])
 
             if df_filtrado.empty:
-                st.warning("⚠️ No hay ningún curso seleccionado. Marca al menos una casilla en la tabla.")
+                st.warning("⚠️ No hay ningún curso seleccionado. Marca al menos una casilla en la tabla superior.")
             else:
                 col_dur = next((c for c in df_filtrado.columns if c.lower().startswith("duraci")), None)
                 dur_num = (
@@ -581,23 +912,28 @@ if archivo_subido is not None:
                 ]], columns=df_tabla.columns)
                 df_final = pd.concat([df_tabla, fila_vacia, fila_resumen], ignore_index=True)
 
-                st.markdown("---")
-                st.subheader(f"📋 Ruta Generada: {res['norma']} - {res['tema']}")
-                c1, c2, c3 = st.columns(3)
-                c1.metric("Cursos en la ruta", len(df_tabla))
-                c2.metric("Duración Bukplay", formatear_duracion(total_minutos))
-                c3.metric("Exigencia", res["exigida"])
-                (st.success if estado.startswith("Cumple") else st.warning)(estado)
+                with st.container(border=True):
+                    st.markdown('<div class="buk-step-tag">Paso 04 · Entregable Comercial (6 Columnas)</div>', unsafe_allow_html=True)
+                    st.subheader(f"📋 {res['norma']} — {res['tema']}")
 
-                st.dataframe(df_final, use_container_width=True)
+                    c1, c2, c3 = st.columns(3)
+                    c1.metric("Cursos Seleccionados", len(df_tabla))
+                    c2.metric("Duración Total Bukplay", formatear_duracion(total_minutos))
+                    c3.metric("Exigencia Normativa", res["exigida"])
 
-                nombre_clean = re.sub(r"[^\w\-]+", "_", f"{res['norma']}_{res['tema']}").strip("_")
-                st.download_button(
-                    label=f"📥 Descargar CSV ({nombre_clean}.csv)",
-                    data=df_final.to_csv(index=False).encode("utf-8-sig"),
-                    file_name=f"{nombre_clean}.csv",
-                    mime="text/csv",
-                )
+                    (st.success if estado.startswith("Cumple") else st.warning)(estado)
+
+                    st.dataframe(df_final, use_container_width=True, hide_index=True)
+
+                    nombre_clean = re.sub(r"[^\w\-]+", "_", f"{res['norma']}_{res['tema']}").strip("_")
+                    st.markdown("<div style='height: 0.4rem;'></div>", unsafe_allow_html=True)
+                    st.download_button(
+                        label=f"📥 Descargar CSV Listo para Propuesta ({nombre_clean}.csv)",
+                        data=df_final.to_csv(index=False).encode("utf-8-sig"),
+                        file_name=f"{nombre_clean}.csv",
+                        mime="text/csv",
+                        use_container_width=True,
+                    )
 
     except Exception as e:
         st.error(f"Error interno del sistema: {e}")
