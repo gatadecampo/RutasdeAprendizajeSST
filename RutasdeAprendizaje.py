@@ -1,8 +1,10 @@
-import streamlit as st
-import pandas as pd
+import json
 import math
 import re
 import unicodedata
+import pandas as pd
+import streamlit as st
+import streamlit.components.v1 as components
 
 # =============================================================================
 # 0. BRANDING BUK 2026 — MODO OSCURO AZUL DE ALTO CONTRASTE (UX/UI)
@@ -12,13 +14,11 @@ def aplicar_branding_buk_dark():
     <style>
     @import url('https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700&display=swap');
 
-    /* Fuente global Urbanist */
     html, body, .stApp {
         font-family: 'Urbanist', sans-serif !important;
         color: #FDF2E7;
     }
 
-    /* Fondo principal: Buk Dark Blue (#04047F) con luz radial Buk Blue (#0059FF) */
     .stApp, [data-testid="stAppViewContainer"] {
         background:
             radial-gradient(circle at 88% 8%, rgba(0, 89, 255, 0.30) 0%, rgba(4, 4, 127, 0) 45%),
@@ -26,9 +26,7 @@ def aplicar_branding_buk_dark():
             #04047F !important;
     }
 
-    [data-testid="stHeader"] {
-        background: transparent !important;
-    }
+    [data-testid="stHeader"] { background: transparent !important; }
 
     .block-container {
         padding-top: 2rem !important;
@@ -36,7 +34,6 @@ def aplicar_branding_buk_dark():
         max-width: 1220px !important;
     }
 
-    /* Títulos y etiquetas sobre el fondo azul oscuro -> Off-white (#FDF2E7) */
     h1, h2, h3, h4, h5, h6 {
         font-family: 'Urbanist', sans-serif !important;
         color: #FDF2E7 !important;
@@ -59,7 +56,6 @@ def aplicar_branding_buk_dark():
         font-size: 0.92rem !important;
     }
 
-    /* Encabezado Hero Buk */
     .buk-hero {
         background: linear-gradient(135deg, rgba(0, 89, 255, 0.32) 0%, rgba(255, 255, 255, 0.07) 100%);
         border: 1.5px solid rgba(113, 214, 255, 0.42);
@@ -89,7 +85,6 @@ def aplicar_branding_buk_dark():
         margin-bottom: 0.35rem;
     }
 
-    /* Tarjetas contenedoras por paso (Stacking Layers) */
     [data-testid="stVerticalBlockBorderWrapper"] {
         background: rgba(0, 89, 255, 0.13) !important;
         border: 1.5px solid rgba(113, 214, 255, 0.40) !important;
@@ -99,12 +94,7 @@ def aplicar_branding_buk_dark():
         margin-bottom: 1.25rem !important;
     }
 
-    /* =========================================================================
-       CONTROLES DE FORMULARIO: Superficie Blanca + Texto Buk Dark Blue (#04047F)
-       Garantiza contraste 15:1 sin importar el tema del navegador
-       ========================================================================= */
-
-    /* 1. Text Inputs y Text Areas */
+    /* Inputs, TextAreas, Selectboxes y Multiselect en Blanco + Texto Dark Blue (#04047F) */
     div[data-baseweb="input"],
     div[data-baseweb="base-input"],
     div[data-baseweb="textarea"] {
@@ -114,7 +104,6 @@ def aplicar_branding_buk_dark():
     div[data-baseweb="input"],
     div[data-baseweb="textarea"] {
         border: 2px solid #71D6FF !important;
-        transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
     div[data-baseweb="input"] input,
     div[data-baseweb="textarea"] textarea,
@@ -136,7 +125,6 @@ def aplicar_branding_buk_dark():
         font-weight: 400 !important;
     }
 
-    /* 2. Selectboxes (Caja cerrada y flecha) */
     div[data-baseweb="select"] > div {
         background-color: #FFFFFF !important;
         border: 2px solid #71D6FF !important;
@@ -149,12 +137,18 @@ def aplicar_branding_buk_dark():
         font-family: 'Urbanist', sans-serif !important;
         font-weight: 600 !important;
     }
-    div[data-baseweb="select"] svg {
-        fill: #04047F !important;
-        color: #04047F !important;
+    span[data-baseweb="tag"] {
+        background-color: #0059FF !important;
+        border-radius: 8px !important;
     }
+    span[data-baseweb="tag"] *,
+    span[data-baseweb="tag"] span {
+        color: #FFFFFF !important;
+        -webkit-text-fill-color: #FFFFFF !important;
+    }
+    span[data-baseweb="tag"] svg { fill: #FFFFFF !important; }
+    div[data-baseweb="select"] svg { fill: #04047F !important; color: #04047F !important; }
 
-    /* Foco activo en Inputs y Selectboxes */
     div[data-baseweb="input"]:focus-within,
     div[data-baseweb="textarea"]:focus-within,
     div[data-baseweb="select"] > div:focus-within {
@@ -162,7 +156,6 @@ def aplicar_branding_buk_dark():
         box-shadow: 0 0 0 3px rgba(113, 214, 255, 0.40) !important;
     }
 
-    /* 3. Lista desplegable al abrir un Selectbox (Popover) */
     div[data-baseweb="popover"],
     div[data-baseweb="popover"] > div,
     div[data-baseweb="menu"],
@@ -192,7 +185,7 @@ def aplicar_branding_buk_dark():
         -webkit-text-fill-color: #FFFFFF !important;
     }
 
-    /* 4. Zona de Carga de Archivo (Dropzone en Off-white + Texto Dark Blue nítido) */
+    /* File Uploader */
     [data-testid="stFileUploaderDropzone"] {
         background-color: #FDF2E7 !important;
         border: 2px dashed #0059FF !important;
@@ -211,14 +204,12 @@ def aplicar_branding_buk_dark():
         -webkit-text-fill-color: #04047F !important;
         font-weight: 600 !important;
     }
-    /* Pastilla del documento cargado */
     [data-testid="stFileUploaderFile"] {
         background-color: #FFFFFF !important;
         border: 1.5px solid #0059FF !important;
         border-radius: 10px !important;
         padding: 0.45rem 0.85rem !important;
     }
-    /* Botón "Browse files" dentro del Dropzone */
     [data-testid="stFileUploaderDropzone"] [data-testid="stBaseButton-secondary"],
     [data-testid="stFileUploaderDropzone"] button[kind="secondary"] {
         background-color: #0059FF !important;
@@ -233,7 +224,7 @@ def aplicar_branding_buk_dark():
         -webkit-text-fill-color: #FFFFFF !important;
     }
 
-    /* Botón Principal (Generar Ruta): Buk Blue (#0059FF) */
+    /* Botones */
     div.stButton > button {
         background-color: #0059FF !important;
         color: #FFFFFF !important;
@@ -245,8 +236,7 @@ def aplicar_branding_buk_dark():
         box-shadow: 0 6px 20px rgba(0, 89, 255, 0.45) !important;
         transition: all 0.2s ease !important;
     }
-    div.stButton > button p,
-    div.stButton > button span {
+    div.stButton > button p, div.stButton > button span {
         color: #FFFFFF !important;
         -webkit-text-fill-color: #FFFFFF !important;
         font-weight: 700 !important;
@@ -256,13 +246,11 @@ def aplicar_branding_buk_dark():
         border-color: #FDF2E7 !important;
         transform: translateY(-1px);
     }
-    div.stButton > button:hover p,
-    div.stButton > button:hover span {
+    div.stButton > button:hover p, div.stButton > button:hover span {
         color: #04047F !important;
         -webkit-text-fill-color: #04047F !important;
     }
 
-    /* Botón de Descarga CSV: Buk Off-white (#FDF2E7) con texto Dark Blue */
     div.stDownloadButton > button {
         background-color: #FDF2E7 !important;
         color: #04047F !important;
@@ -274,8 +262,7 @@ def aplicar_branding_buk_dark():
         box-shadow: 0 6px 20px rgba(0, 0, 0, 0.30) !important;
         transition: all 0.2s ease !important;
     }
-    div.stDownloadButton > button p,
-    div.stDownloadButton > button span {
+    div.stDownloadButton > button p, div.stDownloadButton > button span {
         color: #04047F !important;
         -webkit-text-fill-color: #04047F !important;
         font-weight: 700 !important;
@@ -285,7 +272,7 @@ def aplicar_branding_buk_dark():
         transform: translateY(-1px);
     }
 
-    /* Expander (Ajustes avanzados) y Sliders */
+    /* Expanders, Sliders, Métricas, Alertas y Tablas */
     [data-testid="stExpander"],
     [data-testid="stExpander"] details,
     [data-testid="stExpander"] summary,
@@ -305,15 +292,11 @@ def aplicar_branding_buk_dark():
         fill: #71D6FF !important;
         font-weight: 600 !important;
     }
-    [data-testid="stSlider"] p,
-    [data-testid="stSlider"] span,
-    [data-testid="stTickBarMin"],
-    [data-testid="stTickBarMax"],
-    [data-testid="stThumbValue"] {
+    [data-testid="stSlider"] p, [data-testid="stSlider"] span,
+    [data-testid="stTickBarMin"], [data-testid="stTickBarMax"], [data-testid="stThumbValue"] {
         color: #FDF2E7 !important;
     }
 
-    /* Tarjetas de Métricas (KPIs) */
     [data-testid="stMetric"] {
         background: #071070 !important;
         border: 1.5px solid rgba(113, 214, 255, 0.42) !important;
@@ -330,7 +313,6 @@ def aplicar_branding_buk_dark():
         font-weight: 700 !important;
     }
 
-    /* Alertas (info, success, warning, error) */
     [data-testid="stAlert"] {
         background-color: #08127A !important;
         border: 1.5px solid rgba(113, 214, 255, 0.48) !important;
@@ -338,23 +320,88 @@ def aplicar_branding_buk_dark():
         border-radius: 12px !important;
         color: #FDF2E7 !important;
     }
-    [data-testid="stAlert"] p,
-    [data-testid="stAlert"] span {
+    [data-testid="stAlert"] p, [data-testid="stAlert"] span {
         color: #FDF2E7 !important;
     }
 
-    /* Tablas interactivas */
     [data-testid="stDataFrame"] {
         border: 2px solid rgba(113, 214, 255, 0.45) !important;
         border-radius: 14px !important;
         overflow: hidden !important;
     }
-
-    hr {
-        border-color: rgba(113, 214, 255, 0.25) !important;
-    }
+    hr { border-color: rgba(113, 214, 255, 0.25) !important; }
     </style>
     """, unsafe_allow_html=True)
+
+
+def render_boton_copiar_gemini(texto_a_copiar):
+    """Botón HTML/JS con estilo Buk que copia el paquete completo al portapapeles."""
+    payload_json = json.dumps(texto_a_copiar)
+    components.html(
+        f"""
+        <style>
+        @import url('https://fonts.googleapis.com/css2?family=Urbanist:wght@600;700&display=swap');
+        body {{ margin: 0; padding: 0; background: transparent; font-family: 'Urbanist', sans-serif; }}
+        .buk-copy-btn {{
+            width: 100%;
+            background-color: #0059FF;
+            color: #FFFFFF;
+            border: 1.5px solid #71D6FF;
+            border-radius: 12px;
+            padding: 0.78rem 1.4rem;
+            font-family: 'Urbanist', sans-serif;
+            font-weight: 700;
+            font-size: 1.02rem;
+            cursor: pointer;
+            box-shadow: 0 6px 18px rgba(0, 89, 255, 0.38);
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }}
+        .buk-copy-btn:hover {{
+            background-color: #71D6FF;
+            color: #04047F;
+            border-color: #FDF2E7;
+        }}
+        .buk-copy-btn.copied {{
+            background-color: #FDF2E7;
+            color: #04047F;
+            border-color: #71D6FF;
+        }}
+        </style>
+        <button id="copyBtn" class="buk-copy-btn" onclick="copiarDatos()">
+            📋 Copiar datos para asesor fichas SST Gemini
+        </button>
+        <script>
+        const texto = {payload_json};
+        async function copiarDatos() {{
+            const btn = document.getElementById('copyBtn');
+            try {{
+                await navigator.clipboard.writeText(texto);
+            }} catch (err) {{
+                const ta = document.createElement('textarea');
+                ta.value = texto;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.focus();
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+            }}
+            btn.classList.add('copied');
+            btn.innerHTML = '✅ ¡Datos copiados! Pégalos en tu asesor fichas SST Gemini';
+            setTimeout(() => {{
+                btn.classList.remove('copied');
+                btn.innerHTML = '📋 Copiar datos para asesor fichas SST Gemini';
+            }}, 3200);
+        }}
+        </script>
+        """,
+        height=62,
+    )
 
 
 # =============================================================================
@@ -376,9 +423,15 @@ COBERTURA_MIN_PARCIAL = 0.60
 UMBRAL_DEFECTO = 2.5
 PUNTAJE_MIN_UNA_FRASE = 1.7
 
-# -----------------------------------------------------------------------------
-# NORMAS / PERFILES / INDUSTRIAS
-# -----------------------------------------------------------------------------
+PAISES_SOPORTADOS = ["Chile", "México", "Colombia", "Perú"]
+
+OPCIONES_ESTATUS_IA = [
+    "Proponer con IA",
+    "Obligatorio",
+    "Obligatorio condicionado",
+    "Sugerido",
+]
+
 NORMAS = {
     "Decreto 44": {
         "tipo": "norma",
@@ -456,7 +509,7 @@ BONUS_NORMA = 0.75
 PUNTAJE_PERFIL = 3.0
 
 # =============================================================================
-# 1. LIMPIEZA Y TRANSFORMACIÓN
+# 1. LIMPIEZA, TRANSFORMACIÓN Y DETECCIÓN DE PAÍS DESDE DATOS
 # =============================================================================
 def normalizar_texto(texto):
     if texto is None or (not isinstance(texto, str) and pd.isna(texto)):
@@ -527,6 +580,67 @@ def limpiar_columnas(df):
             df[col] = df[col].apply(aplanar)
     return df
 
+
+def detectar_paises_datos(df_seleccion, df_catalogo, nombre_archivo=""):
+    """
+    Infiere el país o países directamente de los datos proporcionados (sin país fijo por defecto).
+    Orden de prioridad:
+      1. Columna 'País'/'Pais' en los cursos seleccionados (y luego en el catálogo).
+      2. Patrones legales en la columna 'Normativa' de los cursos seleccionados (y luego catálogo).
+      3. Nombre del archivo cargado.
+    """
+    patrones_columna_pais = {
+        "Chile": r"\b(chile|chl|cl)\b",
+        "México": r"\b(mexico|mex|mx)\b",
+        "Colombia": r"\b(colombia|col|co)\b",
+        "Perú": r"\b(peru|per|pe)\b",
+    }
+    patrones_normativa = {
+        "Chile": r"\b(16\s?744|minsal|suseso|21\s?643|karin|prexor|planesi|tmert)\b|\bd\s?s\s*(n\s*)?(44|594|40|54)\b",
+        "México": r"\b(nom\s+\d+|stps|imss|ley federal del trabajo)\b",
+        "Colombia": r"\b(1072|0?312|copasst|arl|1562|2404|2764)\b",
+        "Perú": r"\b(29783|sunafil|essalud|005\s+2012\s+tr)\b",
+    }
+
+    # 1. Buscar en columna País
+    col_pais = next(
+        (c for c in df_catalogo.columns if normalizar_texto(c) in ("pais", "paises", "country")),
+        None,
+    )
+    if col_pais:
+        for etiqueta_origen, df_fuente in (
+            (f"columna «{col_pais}» de los cursos seleccionados", df_seleccion),
+            (f"columna «{col_pais}» del catálogo", df_catalogo),
+        ):
+            if df_fuente is not None and not df_fuente.empty and col_pais in df_fuente.columns:
+                texto_paises = " ".join(normalizar_texto(v) for v in df_fuente[col_pais].dropna().unique())
+                encontrados = [p for p, pat in patrones_columna_pais.items() if re.search(pat, texto_paises)]
+                if encontrados:
+                    return encontrados, etiqueta_origen
+
+    # 2. Buscar en columna Normativa
+    if "Normativa" in df_catalogo.columns:
+        for etiqueta_origen, df_fuente in (
+            ("columna «Normativa» de los cursos seleccionados", df_seleccion),
+            ("columna «Normativa» del catálogo", df_catalogo),
+        ):
+            if df_fuente is not None and not df_fuente.empty and "Normativa" in df_fuente.columns:
+                texto_norm = " ".join(normalizar_texto(v) for v in df_fuente["Normativa"].dropna().unique())
+                encontrados = [p for p, pat in patrones_normativa.items() if re.search(pat, texto_norm)]
+                if encontrados:
+                    return encontrados, etiqueta_origen
+
+    # 3. Buscar en el nombre del archivo subido
+    if nombre_archivo:
+        base_archivo = re.sub(r"\.(csv|xlsx|xls)$", "", str(nombre_archivo), flags=re.IGNORECASE)
+        norm_archivo = normalizar_texto(base_archivo)
+        encontrados = [p for p, pat in patrones_columna_pais.items() if re.search(pat, norm_archivo)]
+        if encontrados:
+            return encontrados, f"nombre del archivo («{nombre_archivo}»)"
+
+    return [], ""
+
+
 # =============================================================================
 # 2. VOCABULARIO: STOPWORDS Y SINÓNIMOS
 # =============================================================================
@@ -578,7 +692,7 @@ def _construir_sinonimos(grupos):
 SINONIMOS = _construir_sinonimos(GRUPOS_SINONIMOS)
 
 # =============================================================================
-# 3. MOTOR DE SCORING
+# 3. MOTOR DE SCORING Y EMPAQUETADOR PARA ASESOR GEMINI
 # =============================================================================
 def indexar_catalogo(df):
     cursos = []
@@ -740,6 +854,113 @@ def evaluar_cumplimiento(total_min, exigida_txt, solo_oal):
     return texto
 
 
+def sugerir_publico_por_defecto(norma_str, df_sel):
+    perfiles_sugeridos = {
+        "Perfil: supervisores": "Supervisores, jefaturas, capataces y línea de mando",
+        "Perfil: prevencionistas": "Prevencionistas de riesgos y encargados de SST",
+        "Perfil: Comités Paritarios de Higiene y Seguridad o CPHS": "Integrantes titulares y suplentes del Comité o instancia paritaria de SST",
+        "Perfil: empleadores": "Empleadores, alta dirección, gerencias y directivos",
+    }
+    if norma_str in perfiles_sugeridos:
+        return perfiles_sugeridos[norma_str]
+    if "Público objetivo" in df_sel.columns:
+        valores = [v.strip() for v in df_sel["Público objetivo"].dropna().unique() if str(v).strip()]
+        if valores:
+            return "; ".join(valores[:3])[:180]
+    return "Colaboradores y roles expuestos al riesgo según sus funciones"
+
+
+def construir_payload_asesor_gemini(
+    paises,
+    nombre_ruta,
+    publico_ruta,
+    norma_base,
+    exigencia_duracion,
+    solo_oal,
+    df_cursos,
+    duraciones_fmt,
+    estatus_map,
+):
+    """Empaqueta los 5 insumos requeridos por el asesor de fichas SST en Gemini."""
+    paises_str = ", ".join(paises)
+    todos_definidos = all(e != "Proponer con IA" for e in estatus_map.values()) and len(estatus_map) > 0
+
+    lineas = [
+        "DATOS DE LA RUTA PARA COMPLETAR FICHA SST",
+        "=========================================",
+        f"1. País o países de la ruta: {paises_str}",
+        f"2. Nombre de la ruta: {nombre_ruta}",
+        f"3. Público de la ruta (roles): {publico_ruta}",
+        f"   - Marco / referencia seleccionada: {norma_base}",
+    ]
+    if exigencia_duracion and exigencia_duracion != "No especificada":
+        lineas.append(f"   - Exigencia de duración referencial: {exigencia_duracion}")
+    if solo_oal:
+        lineas.append(
+            "   - Matiz legal importante: esta formación exige ser impartida por un organismo administrador/aseguradora "
+            "autorizada; los cursos de Bukplay operan como refuerzo o complemento preventivo."
+        )
+
+    lineas.append("")
+    if todos_definidos:
+        lineas.append("4. Lista de cursos de la ruta (con estatus definido; ajusta el orden según secuencia pedagógica):")
+    else:
+        lineas.append(
+            "4. Lista de cursos de la ruta (propón el estatus de los marcados como «Por definir» con una línea de "
+            "justificación y el orden pedagógico antes de redactar la tabla final):"
+        )
+
+    col_cuando = next(
+        (c for c in df_cursos.columns if normalizar_texto(c).startswith("cuando")),
+        None,
+    )
+    col_pais = next(
+        (c for c in df_cursos.columns if normalizar_texto(c) in ("pais", "paises", "country")),
+        None,
+    )
+
+    for idx, (_, row) in enumerate(df_cursos.iterrows(), start=1):
+        nombre_c = str(row.get("Nombre", "")).strip()
+        est_c = estatus_map.get(nombre_c, "Proponer con IA")
+        est_txt = "Por definir (proponer)" if est_c == "Proponer con IA" else est_c
+        dur_c = duraciones_fmt.loc[row.name] if row.name in duraciones_fmt.index else str(row.get("Duración", ""))
+        desc_c = str(row.get("Descripción", "")).strip()
+        norm_c = str(row.get("Normativa", "")).strip()
+        comp_c = str(row.get("Competencias", "")).strip()
+        pub_c = str(row.get("Público objetivo", "")).strip()
+        pais_c = str(row.get(col_pais, "")).strip() if col_pais else ""
+        cuando_c = str(row.get(col_cuando, "")).strip() if col_cuando else ""
+
+        etiqueta_pais_curso = pais_c if (pais_c and normalizar_texto(pais_c) != "todos") else paises_str
+
+        lineas.append(f"\n   Curso {idx}: «{nombre_c}»")
+        lineas.append(f"   - Estatus: {est_txt}")
+        lineas.append(f"   - Duración: {dur_c}")
+        if pais_c:
+            lineas.append(f"   - País en catálogo: {pais_c}")
+        if desc_c:
+            lineas.append(f"   - Descripción: {desc_c}")
+        if comp_c:
+            lineas.append(f"   - Competencias: {comp_c}")
+        if pub_c:
+            lineas.append(f"   - Público sugerido en catálogo: {pub_c}")
+        if norm_c:
+            lineas.append(f"   - Normativa aplicable ({etiqueta_pais_curso}): {norm_c}")
+        else:
+            lineas.append(
+                f"   - Normativa aplicable ({etiqueta_pais_curso}): sin norma específica en los datos "
+                "(verificar con el área legal o de SST local)"
+            )
+        if cuando_c:
+            lineas.append(f"   - Referencia catálogo («Cuándo realizarlo» / notas): {cuando_c}")
+
+    lineas.append(
+        f"\n5. Nota sobre normativa: utiliza exclusivamente la normativa aplicable a {paises_str} proporcionada "
+        "en los cursos anteriores (no asumas ni traslades normativa de otro país sin fuente)."
+    )
+    return "\n".join(lineas)
+
+
 def leer_catalogo(archivo):
     if archivo.name.lower().endswith(".csv"):
         for enc in ("utf-8-sig", "latin-1"):
@@ -750,8 +971,9 @@ def leer_catalogo(archivo):
                 continue
     return pd.read_excel(archivo)
 
+
 # =============================================================================
-# 4. INTERFAZ STREAMLIT (UX/UI OPTIMIZADA)
+# 4. INTERFAZ STREAMLIT (UX/UI OPTIMIZADA + CONECTOR GEMINI)
 # =============================================================================
 st.set_page_config(
     page_title="Generador de Rutas SST | Bukplay",
@@ -761,14 +983,13 @@ st.set_page_config(
 
 aplicar_branding_buk_dark()
 
-# Encabezado Hero con identidad Buk
 st.markdown("""
 <div class="buk-hero">
     <div>
         <div class="buk-badge">buk</div>
         <h1 style="margin: 0; font-size: 2.1rem; line-height: 1.05;">Generador de Rutas de Aprendizaje SST</h1>
         <p style="margin: 0.45rem 0 0 0; color: #FDF2E7; opacity: 0.90; font-size: 1.02rem;">
-            Motor de scoring semántico con sinónimos SST · Chile
+            Motor de scoring semántico con sinónimos SST · Bukplay
         </p>
     </div>
 </div>
@@ -785,7 +1006,11 @@ with st.container(border=True):
 if archivo_subido is not None:
     try:
         df_catalogo = limpiar_columnas(leer_catalogo(archivo_subido))
-        st.success(f"📄 Documento activo: **{archivo_subido.name}** — **{len(df_catalogo)} cursos** listos para cruzar.")
+        paises_cat, fuente_cat = detectar_paises_datos(None, df_catalogo, archivo_subido.name)
+        info_pais_txt = f" · País detectado: **{', '.join(paises_cat)}** ({fuente_cat})" if paises_cat else ""
+        st.success(
+            f"📄 Documento activo: **{archivo_subido.name}** — **{len(df_catalogo)} cursos** listos para cruzar{info_pais_txt}."
+        )
 
         faltantes = [c for c in ("Nombre", "Descripción") if c not in df_catalogo.columns]
         if faltantes:
@@ -814,7 +1039,7 @@ if archivo_subido is not None:
                 )
                 exclusividad = st.selectbox(
                     "Quién puede impartirlo:",
-                    ["Interno / terceros", "Exclusivo OAL (ACHS, Mutual, IST, ISL)"],
+                    ["Interno / terceros", "Exclusivo OAL / Entidad autorizada"],
                 )
 
             if perfil_ind:
@@ -870,6 +1095,7 @@ if archivo_subido is not None:
 
                 df_editor_input = pd.DataFrame({
                     "Incluir": ranking["_entra"],
+                    "Estatus ficha": ["Proponer con IA"] * len(ranking),
                     "Score": ranking["Score"],
                     "Nombre": ranking.get("Nombre", ""),
                     "Duración": dur_col_val,
@@ -877,16 +1103,27 @@ if archivo_subido is not None:
                     "Coincidencias": ranking["Coincidencias"],
                 })
 
+                df_preseleccion = ranking[ranking["_entra"]]
+                paises_det, fuente_det = detectar_paises_datos(df_preseleccion, df_catalogo, archivo_subido.name)
+
+                norma_clean = nombre_norma or "Norma General"
+                tema_clean = nombre_tema or ""
+                titulo_sugerido = f"{norma_clean} - {tema_clean}".strip(" -") if tema_clean else norma_clean
+
                 st.session_state["df_editor_input"] = df_editor_input
+                st.session_state["paises_ficha_multiselect"] = paises_det
+                st.session_state["nombre_ficha_input"] = titulo_sugerido
+                st.session_state["publico_ficha_input"] = sugerir_publico_por_defecto(norma_clean, df_preseleccion)
                 st.session_state["resultado"] = {
                     "ranking": ranking,
-                    "norma": nombre_norma or "Norma General",
-                    "tema": nombre_tema or "Tema General",
+                    "norma": norma_clean,
+                    "tema": tema_clean or "Tema General",
                     "exigida": duracion_exigida or "No especificada",
                     "oal": exclusividad.startswith("Exclusivo"),
+                    "fuente_pais": fuente_det,
                 }
 
-        # --- PASO 3 y 4: Curaduría y Entregable ---
+        # --- PASOS 3, 4 y 5: Curaduría, CSV y Conector Asesor Gemini ---
         if "resultado" in st.session_state and "df_editor_input" in st.session_state:
             res = st.session_state["resultado"]
             ranking = res["ranking"]
@@ -895,14 +1132,20 @@ if archivo_subido is not None:
                 st.markdown('<div class="buk-step-tag">Paso 03 · Curaduría Experta</div>', unsafe_allow_html=True)
                 st.subheader("🛠️ Selección y Ajuste de Cursos")
                 st.caption(
-                    "Los cursos marcados fueron preseleccionados por el motor semántico. "
-                    "Marca o desmarca casillas en la columna 'Incluir' para ajustar la ruta en tiempo real:"
+                    "Marca o desmarca casillas en 'Incluir' para ajustar la ruta. "
+                    "Opcionalmente, define el 'Estatus ficha' o déjalo en 'Proponer con IA' para que Gemini lo sugiera:"
                 )
 
                 edited_df = st.data_editor(
                     st.session_state["df_editor_input"],
                     column_config={
-                        "Incluir": st.column_config.CheckboxColumn("✅ Incluir", help="Marca o desmarca para definir la ruta final"),
+                        "Incluir": st.column_config.CheckboxColumn("✅ Incluir", help="Incluir curso en la ruta final"),
+                        "Estatus ficha": st.column_config.SelectboxColumn(
+                            "Estatus ficha",
+                            options=OPCIONES_ESTATUS_IA,
+                            required=True,
+                            help="Estatus para el asesor de fichas SST Gemini",
+                        ),
                         "Score": st.column_config.NumberColumn("Score", format="%.2f"),
                     },
                     disabled=["Score", "Nombre", "Duración", "Normativa", "Coincidencias"],
@@ -911,8 +1154,11 @@ if archivo_subido is not None:
                     key="editor_interactivo_rutas",
                 )
 
-            indices_seleccionados = edited_df[edited_df["Incluir"]].index
+            filas_incluidas = edited_df[edited_df["Incluir"]]
+            indices_seleccionados = filas_incluidas.index
             df_filtrado = ranking.loc[indices_seleccionados].copy()
+
+            estatus_por_curso = dict(zip(filas_incluidas["Nombre"], filas_incluidas["Estatus ficha"]))
 
             if "Nombre" in df_filtrado.columns:
                 df_filtrado = df_filtrado.drop_duplicates(subset=["Nombre"])
@@ -925,14 +1171,15 @@ if archivo_subido is not None:
                     df_filtrado[col_dur].apply(extraer_minutos)
                     if col_dur else pd.Series([0] * len(df_filtrado), index=df_filtrado.index)
                 )
+                dur_fmt_series = dur_num.apply(formatear_duracion)
                 total_minutos = int(dur_num.sum())
 
-                # TABLA FINAL (6 COLUMNAS ESTRICTAS)
+                # PASO 4: TABLA FINAL COMERCIAL (6 COLUMNAS ESTRICTAS)
                 df_tabla = pd.DataFrame({
                     "Nombre del curso": df_filtrado.get("Nombre", ""),
                     "Speaker": df_filtrado.get("Speaker", ""),
                     "Descripción": df_filtrado.get("Descripción", ""),
-                    "Duración": dur_num.apply(formatear_duracion),
+                    "Duración": dur_fmt_series,
                     "Marco normativo": df_filtrado.get("Normativa", ""),
                     "Competencias": df_filtrado.get("Competencias", ""),
                 }).reset_index(drop=True)
@@ -959,7 +1206,6 @@ if archivo_subido is not None:
                     c3.metric("Exigencia Normativa", res["exigida"])
 
                     (st.success if estado.startswith("Cumple") else st.warning)(estado)
-
                     st.dataframe(df_final, use_container_width=True, hide_index=True)
 
                     nombre_clean = re.sub(r"[^\w\-]+", "_", f"{res['norma']}_{res['tema']}").strip("_")
@@ -971,6 +1217,61 @@ if archivo_subido is not None:
                         mime="text/csv",
                         use_container_width=True,
                     )
+
+                # PASO 5: CONECTOR PARA ASESOR FICHAS SST GEMINI
+                with st.container(border=True):
+                    st.markdown('<div class="buk-step-tag">Paso 05 · Documento Final Instruccional</div>', unsafe_allow_html=True)
+                    st.subheader("✨ Preparar insumos para Asesor Fichas SST Gemini")
+
+                    paises_actuales, fuente_actual = detectar_paises_datos(
+                        df_filtrado, df_catalogo, archivo_subido.name
+                    )
+                    if fuente_actual:
+                        st.caption(f"🌎 País detectado automáticamente desde **{fuente_actual}**. Puedes ajustarlo o sumar países:")
+                    else:
+                        st.caption("🌎 No se detectó un país explícito en el archivo cargado. Selecciónalo manualmente:")
+
+                    col_p, col_n = st.columns([1, 1.4])
+                    with col_p:
+                        paises_ficha = st.multiselect(
+                            "País o países de la ruta:",
+                            options=PAISES_SOPORTADOS,
+                            key="paises_ficha_multiselect",
+                            placeholder="Selecciona país(es)...",
+                        )
+                    with col_n:
+                        nombre_ruta_ficha = st.text_input(
+                            "Nombre de la ruta:",
+                            key="nombre_ficha_input",
+                        )
+
+                    publico_ficha = st.text_input(
+                        "Público de la ruta (roles):",
+                        key="publico_ficha_input",
+                    )
+
+                    if not paises_ficha:
+                        st.warning(
+                            "⚠️ Selecciona al menos un **País** arriba para habilitar el copiado "
+                            "(el asesor de fichas SST exige no asumir el país si no viene en los datos)."
+                        )
+                    else:
+                        payload_gemini = construir_payload_asesor_gemini(
+                            paises=paises_ficha,
+                            nombre_ruta=nombre_ruta_ficha.strip() or f"{res['norma']} - {res['tema']}",
+                            publico_ruta=publico_ficha.strip() or "Colaboradores según funciones y exposición al riesgo",
+                            norma_base=res["norma"],
+                            exigencia_duracion=res["exigida"],
+                            solo_oal=res["oal"],
+                            df_cursos=df_filtrado,
+                            duraciones_fmt=dur_fmt_series,
+                            estatus_map=estatus_por_curso,
+                        )
+
+                        render_boton_copiar_gemini(payload_gemini)
+
+                        with st.expander("👁️ Ver vista previa de los datos que se copiarán"):
+                            st.code(payload_gemini, language="markdown")
 
     except Exception as e:
         st.error(f"Error interno del sistema: {e}")
